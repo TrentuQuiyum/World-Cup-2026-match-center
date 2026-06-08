@@ -1,0 +1,28 @@
+export const mockTeams = [
+  { id: 'can', name: 'Canada', shortName: 'CAN', flag: '🇨🇦', group: 'Group A' },
+  { id: 'mex', name: 'Mexico', shortName: 'MEX', flag: '🇲🇽', group: 'Group A' },
+  { id: 'ita', name: 'Italy', shortName: 'ITA', flag: '🇮🇹', group: 'Group A' },
+  { id: 'jpn', name: 'Japan', shortName: 'JPN', flag: '🇯🇵', group: 'Group A' },
+  { id: 'usa', name: 'United States', shortName: 'USA', flag: '🇺🇸', group: 'Group B' },
+  { id: 'mar', name: 'Morocco', shortName: 'MAR', flag: '🇲🇦', group: 'Group B' },
+  { id: 'gha', name: 'Ghana', shortName: 'GHA', flag: '🇬🇭', group: 'Group B' },
+  { id: 'kor', name: 'Korea Republic', shortName: 'KOR', flag: '🇰🇷', group: 'Group B' },
+  { id: 'bra', name: 'Brazil', shortName: 'BRA', flag: '🇧🇷', group: 'Group C' },
+  { id: 'ger', name: 'Germany', shortName: 'GER', flag: '🇩🇪', group: 'Group C' },
+  { id: 'aus', name: 'Australia', shortName: 'AUS', flag: '🇦🇺', group: 'Group C' },
+  { id: 'sen', name: 'Senegal', shortName: 'SEN', flag: '🇸🇳', group: 'Group C' },
+  { id: 'eng', name: 'England', shortName: 'ENG', flag: '🏴', group: 'Group D' },
+  { id: 'fra', name: 'France', shortName: 'FRA', flag: '🇫🇷', group: 'Group D' },
+  { id: 'col', name: 'Colombia', shortName: 'COL', flag: '🇨🇴', group: 'Group D' },
+  { id: 'cro', name: 'Croatia', shortName: 'CRO', flag: '🇭🇷', group: 'Group D' },
+  { id: 'arg', name: 'Argentina', shortName: 'ARG', flag: '🇦🇷', group: 'Group E' },
+  { id: 'esp', name: 'Spain', shortName: 'ESP', flag: '🇪🇸', group: 'Group E' },
+  { id: 'den', name: 'Denmark', shortName: 'DEN', flag: '🇩🇰', group: 'Group E' },
+  { id: 'nga', name: 'Nigeria', shortName: 'NGA', flag: '🇳🇬', group: 'Group E' },
+  { id: 'por', name: 'Portugal', shortName: 'POR', flag: '🇵🇹', group: 'Group F' },
+  { id: 'ned', name: 'Netherlands', shortName: 'NED', flag: '🇳🇱', group: 'Group F' },
+  { id: 'uru', name: 'Uruguay', shortName: 'URU', flag: '🇺🇾', group: 'Group F' },
+  { id: 'crc', name: 'Costa Rica', shortName: 'CRC', flag: '🇨🇷', group: 'Group F' },
+]
+
+export const getMockTeamById = (id) => mockTeams.find((team) => team.id === id)

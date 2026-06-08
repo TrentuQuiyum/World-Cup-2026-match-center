@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/worldcup26/:path*",
+      "destination": "https://worldcup26.ir/:path*"
+    }
+  ]
+}
