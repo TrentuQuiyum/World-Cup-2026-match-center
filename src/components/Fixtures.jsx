@@ -39,7 +39,7 @@ function unique(values) {
   return Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b))
 }
 
-function Fixtures({ matches, favouriteTeams, onFavouriteTeam, onPredict }) {
+function Fixtures({ matches, favouriteTeams, predictions, onFavouriteTeam, onPredict }) {
   const [filters, setFilters] = useState(defaultFilters)
   const [selectedMatch, setSelectedMatch] = useState(null)
 
@@ -132,6 +132,7 @@ function Fixtures({ matches, favouriteTeams, onFavouriteTeam, onPredict }) {
               key={match.id}
               match={match}
               favouriteTeams={favouriteTeams}
+              predictions={predictions}
               onFavouriteTeam={onFavouriteTeam}
               onPredict={onPredict}
               onViewDetails={setSelectedMatch}

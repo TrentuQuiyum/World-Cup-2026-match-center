@@ -120,7 +120,7 @@ function Dashboard({ matches, favouriteTeams, predictions, onPredict, onFavourit
           {todayMatches.length ? (
             <div className="stacked-list">
               {todayMatches.map((match) => (
-                <MatchCard key={match.id} match={match} compact />
+                <MatchCard key={match.id} match={match} predictions={predictions} compact />
               ))}
             </div>
           ) : (
@@ -140,6 +140,7 @@ function Dashboard({ matches, favouriteTeams, predictions, onPredict, onFavourit
                   key={match.id}
                   match={match}
                   favouriteTeams={favouriteTeams}
+                  predictions={predictions}
                   onFavouriteTeam={onFavouriteTeam}
                   onPredict={onPredict}
                   onViewDetails={() => {}}

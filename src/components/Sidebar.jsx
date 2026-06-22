@@ -1,20 +1,24 @@
 import {
   BarChart3,
+  CalendarClock,
   CalendarRange,
   CircleDot,
   ClipboardList,
   Home,
   Map,
   Medal,
+  Newspaper,
   Radio,
   Shield,
   Trophy,
 } from 'lucide-react'
 
 const iconMap = {
+  upcoming: CalendarClock,
   dashboard: Home,
   fixtures: CalendarRange,
   live: Radio,
+  news: Newspaper,
   groups: ClipboardList,
   teams: Shield,
   stadiums: Map,

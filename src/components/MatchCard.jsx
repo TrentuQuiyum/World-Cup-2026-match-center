@@ -26,6 +26,20 @@ const stageLabels = {
   FINAL: 'Final',
 }
 
+const predictionLabels = {
+  HOME: 'Home win',
+  DRAW: 'Draw',
+  AWAY: 'Away win',
+}
+
+const hasPredictionScore = (prediction) =>
+  prediction?.homeScore !== '' &&
+  prediction?.awayScore !== '' &&
+  prediction?.homeScore !== null &&
+  prediction?.awayScore !== null &&
+  prediction?.homeScore !== undefined &&
+  prediction?.awayScore !== undefined
+
 function TeamIdentity({ team }) {
   return (
     <div className="team-identity">
@@ -44,6 +58,7 @@ function MatchCard({
   onFavouriteTeam,
   onViewDetails,
   favouriteTeams = [],
+  predictions = {},
   compact = false,
 }) {
   const homeFavourite = favouriteTeams.includes(match.homeTeam?.id)
@@ -51,6 +66,14 @@ function MatchCard({
   const homeScore = match.score?.fullTime?.home
   const awayScore = match.score?.fullTime?.away
   const status = statusLabels[match.status] || match.status
+  const savedPrediction = predictions[match.id]
+  const predictionLabel = savedPrediction
+    ? `${predictionLabels[savedPrediction.pick] || 'Saved pick'}${
+        hasPredictionScore(savedPrediction)
+          ? ` ${savedPrediction.homeScore}-${savedPrediction.awayScore}`
+          : ''
+      }`
+    : ''
 
   return (
     <article className={`match-card ${compact ? 'compact' : ''} ${isLive(match) ? 'live-card' : ''}`}>
@@ -78,6 +101,12 @@ function MatchCard({
           <MapPin size={15} aria-hidden="true" />
           {match.venue}, {match.city}
         </span>
+        {predictionLabel && (
+          <span className="saved-pick-inline">
+            <Target size={15} aria-hidden="true" />
+            {predictionLabel}
+          </span>
+        )}
       </div>
 
       {!compact && (

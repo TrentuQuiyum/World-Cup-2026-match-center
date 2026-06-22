@@ -7,10 +7,12 @@ A React + Vite dashboard for the 2026 FIFA World Cup.
 ## Features
 
 - Real World Cup 2026 match data
-- Fixtures, groups, teams, stadiums, and knockout rounds
+- Upcoming-match home screen, fixtures, groups, teams, stadiums, and knockout rounds
 - Match filters and search
 - Dashboard stats
-- Local score predictions
+- Password-protected local prediction profiles
+- Saved prediction board
+- Latest World Cup news tab
 - Favourites saved in the browser
 
 ## API
@@ -27,6 +29,12 @@ The app calls it through:
 
 ```text
 /api/worldcup26
+```
+
+News is pulled from a Google News RSS feed through:
+
+```text
+/api/news/world-cup-2026
 ```
 
 ## Run Locally

@@ -24,9 +24,15 @@ export const isLive = (match) =>
 
 export const isFinished = (match) => match?.status === 'FINISHED'
 
+export const isPredictable = (match) =>
+  Boolean(match) &&
+  !isFinished(match) &&
+  !isLive(match) &&
+  !['POSTPONED', 'CANCELLED'].includes(match?.status)
+
 export const isUpcoming = (input) => {
   if (input?.status) {
-    return !isFinished(input) && !isLive(input) && isFuture(toDate(input))
+    return isPredictable(input) && (isFuture(toDate(input)) || ['SCHEDULED', 'TIMED'].includes(input.status))
   }
 
   return isFuture(toDate(input))
