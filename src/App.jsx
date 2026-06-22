@@ -7,31 +7,44 @@ import Header from './components/Header'
 import KnockoutBracket from './components/KnockoutBracket'
 import LiveScores from './components/LiveScores'
 import LoadingState from './components/LoadingState'
+import News from './components/News'
 import Predictions from './components/Predictions'
 import Sidebar from './components/Sidebar'
 import Stadiums from './components/Stadiums'
 import Stats from './components/Stats'
 import Teams from './components/Teams'
+import UpcomingMatches from './components/UpcomingMatches'
 import { mockMatches } from './data/mockMatches'
 import { stadiums as fallbackStadiums } from './data/stadiums'
 import { mockTeams } from './data/mockTeams'
 import { getWorldCupData } from './services/footballApi'
+import {
+  createPredictionAccount,
+  getPredictionAccounts,
+  getStoredPredictionSession,
+  loginPredictionAccount,
+  logoutPredictionAccount,
+} from './utils/auth'
 import { getFromStorage, saveToStorage } from './utils/storage'
 
 const sections = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'fixtures', label: 'Fixtures' },
+  { id: 'upcoming', label: 'Upcoming' },
+  { id: 'fixtures', label: 'All Fixtures' },
   { id: 'live', label: 'Live Scores' },
+  { id: 'predictions', label: 'Predictions' },
+  { id: 'news', label: 'News' },
+  { id: 'dashboard', label: 'Overview' },
   { id: 'groups', label: 'Groups' },
   { id: 'teams', label: 'Teams' },
   { id: 'stadiums', label: 'Stadiums' },
   { id: 'knockout', label: 'Knockout' },
-  { id: 'predictions', label: 'Predictions' },
   { id: 'stats', label: 'Stats' },
 ]
 
+const PREDICTIONS_BY_USER_KEY = 'wc2026_predictions_by_user'
+
 function App() {
-  const [activeSection, setActiveSection] = useState('dashboard')
+  const [activeSection, setActiveSection] = useState('upcoming')
   const [matches, setMatches] = useState([])
   const [teams, setTeams] = useState([])
   const [stadiums, setStadiums] = useState([])
@@ -42,8 +55,10 @@ function App() {
   const [favouriteTeams, setFavouriteTeams] = useState(() =>
     getFromStorage('wc2026_favourites', []),
   )
-  const [predictions, setPredictions] = useState(() =>
-    getFromStorage('wc2026_predictions', {}),
+  const [predictionUser, setPredictionUser] = useState(() => getStoredPredictionSession())
+  const [predictionUsers, setPredictionUsers] = useState(() => getPredictionAccounts())
+  const [predictionsByUser, setPredictionsByUser] = useState(() =>
+    getFromStorage(PREDICTIONS_BY_USER_KEY, {}),
   )
 
   useEffect(() => {
@@ -72,12 +87,16 @@ function App() {
   }, [favouriteTeams])
 
   useEffect(() => {
-    saveToStorage('wc2026_predictions', predictions)
-  }, [predictions])
+    saveToStorage(PREDICTIONS_BY_USER_KEY, predictionsByUser)
+  }, [predictionsByUser])
 
   const favouriteTeamObjects = useMemo(
     () => teams.filter((team) => favouriteTeams.includes(team.id)),
     [favouriteTeams, teams],
+  )
+  const predictions = useMemo(
+    () => (predictionUser ? predictionsByUser[predictionUser.id] || {} : {}),
+    [predictionUser, predictionsByUser],
   )
 
   const toggleFavouriteTeam = (team) => {
@@ -104,10 +123,46 @@ function App() {
     setActiveSection('predictions')
   }
 
-  const handleSavePrediction = (matchId, prediction) => {
-    setPredictions((current) => ({
+  const refreshPredictionUsers = () => {
+    setPredictionUsers(getPredictionAccounts())
+  }
+
+  const handleLogin = async (username, password) => {
+    const account = await loginPredictionAccount(username, password)
+    setPredictionUser(account)
+    refreshPredictionUsers()
+    return account
+  }
+
+  const handleRegister = async (username, password) => {
+    const account = await createPredictionAccount(username, password)
+    setPredictionUser(account)
+    refreshPredictionUsers()
+    setPredictionsByUser((current) => ({
       ...current,
-      [matchId]: prediction,
+      [account.id]: current[account.id] || {},
+    }))
+    return account
+  }
+
+  const handleLogout = () => {
+    logoutPredictionAccount()
+    setPredictionUser(null)
+  }
+
+  const handleSavePrediction = (matchId, prediction) => {
+    if (!predictionUser) return
+
+    setPredictionsByUser((current) => ({
+      ...current,
+      [predictionUser.id]: {
+        ...(current[predictionUser.id] || {}),
+        [matchId]: {
+          ...prediction,
+          userId: predictionUser.id,
+          username: predictionUser.username,
+        },
+      },
     }))
   }
 
@@ -140,6 +195,8 @@ function App() {
     }
 
     switch (activeSection) {
+      case 'upcoming':
+        return <UpcomingMatches {...contentProps} />
       case 'fixtures':
         return <Fixtures {...contentProps} />
       case 'live':
@@ -163,9 +220,17 @@ function App() {
           <Predictions
             matches={matches}
             predictions={predictions}
+            allPredictions={predictionsByUser}
+            predictionUsers={predictionUsers}
+            currentUser={predictionUser}
             onSavePrediction={handleSavePrediction}
+            onLogin={handleLogin}
+            onRegister={handleRegister}
+            onLogout={handleLogout}
           />
         )
+      case 'news':
+        return <News />
       case 'stats':
         return <Stats matches={matches} teams={teams} predictions={predictions} />
       case 'dashboard':

@@ -2,7 +2,7 @@ import EmptyState from './EmptyState'
 import MatchCard from './MatchCard'
 import { formatKickoffTime, isLive } from '../utils/dateHelpers'
 
-function LiveScores({ matches, favouriteTeams, onFavouriteTeam, onPredict }) {
+function LiveScores({ matches, favouriteTeams, predictions, onFavouriteTeam, onPredict }) {
   const liveMatches = matches.filter(isLive)
 
   return (
@@ -24,6 +24,7 @@ function LiveScores({ matches, favouriteTeams, onFavouriteTeam, onPredict }) {
               <MatchCard
                 match={match}
                 favouriteTeams={favouriteTeams}
+                predictions={predictions}
                 onFavouriteTeam={onFavouriteTeam}
                 onPredict={onPredict}
                 onViewDetails={() => {}}

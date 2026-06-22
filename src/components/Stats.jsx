@@ -13,7 +13,9 @@ import {
 import { calculatePredictionStats } from '../utils/predictions'
 import { calculateStandings } from '../utils/standings'
 
-const colors = ['#28e28b', '#7dd3fc', '#facc15', '#fb7185', '#c084fc']
+const colors = ['#18864b', '#0b6fb3', '#a66a00', '#c73b50', '#d71920']
+const axisColor = '#627087'
+const tooltipStyle = { background: '#ffffff', border: '1px solid #d9e1ec', color: '#152033' }
 
 function ChartShell({ title, children }) {
   return (
@@ -89,10 +91,10 @@ function Stats({ matches, teams, predictions }) {
         <ChartShell title="Goals by Team">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={goalsByTeam}>
-              <XAxis dataKey="name" stroke="#a9b8ae" />
-              <YAxis stroke="#a9b8ae" allowDecimals={false} />
-              <Tooltip contentStyle={{ background: '#111a16', border: '1px solid #2a3a31' }} />
-              <Bar dataKey="goals" fill="#28e28b" radius={[6, 6, 0, 0]} />
+              <XAxis dataKey="name" stroke={axisColor} />
+              <YAxis stroke={axisColor} allowDecimals={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="goals" fill="#18864b" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartShell>
@@ -100,10 +102,10 @@ function Stats({ matches, teams, predictions }) {
         <ChartShell title="Matches by Stadium">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={matchesByStadium.slice(0, 8)} layout="vertical" margin={{ left: 28 }}>
-              <XAxis type="number" stroke="#a9b8ae" allowDecimals={false} />
-              <YAxis type="category" dataKey="name" stroke="#a9b8ae" width={90} />
-              <Tooltip contentStyle={{ background: '#111a16', border: '1px solid #2a3a31' }} />
-              <Bar dataKey="count" fill="#7dd3fc" radius={[0, 6, 6, 0]} />
+              <XAxis type="number" stroke={axisColor} allowDecimals={false} />
+              <YAxis type="category" dataKey="name" stroke={axisColor} width={90} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="count" fill="#0b6fb3" radius={[0, 6, 6, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartShell>
@@ -116,7 +118,7 @@ function Stats({ matches, teams, predictions }) {
                   <Cell key={entry.name} fill={colors[index % colors.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: '#111a16', border: '1px solid #2a3a31' }} />
+              <Tooltip contentStyle={tooltipStyle} />
             </PieChart>
           </ResponsiveContainer>
         </ChartShell>
@@ -124,10 +126,10 @@ function Stats({ matches, teams, predictions }) {
         <ChartShell title="Group Points Chart">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={groupPoints}>
-              <XAxis dataKey="name" stroke="#a9b8ae" />
-              <YAxis stroke="#a9b8ae" allowDecimals={false} />
-              <Tooltip contentStyle={{ background: '#111a16', border: '1px solid #2a3a31' }} />
-              <Bar dataKey="points" fill="#facc15" radius={[6, 6, 0, 0]} />
+              <XAxis dataKey="name" stroke={axisColor} />
+              <YAxis stroke={axisColor} allowDecimals={false} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey="points" fill="#a66a00" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartShell>
@@ -137,10 +139,10 @@ function Stats({ matches, teams, predictions }) {
             <PieChart>
               <Pie data={predictionData.length ? predictionData : [{ name: 'No picks', value: 1 }]} dataKey="value" nameKey="name" outerRadius={92} label>
                 {(predictionData.length ? predictionData : [{ name: 'No picks', value: 1 }]).map((entry, index) => (
-                  <Cell key={entry.name} fill={predictionData.length ? colors[index % colors.length] : '#2a3a31'} />
+                  <Cell key={entry.name} fill={predictionData.length ? colors[index % colors.length] : '#d9e1ec'} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ background: '#111a16', border: '1px solid #2a3a31' }} />
+              <Tooltip contentStyle={tooltipStyle} />
             </PieChart>
           </ResponsiveContainer>
         </ChartShell>

@@ -4,6 +4,10 @@
     {
       "source": "/api/worldcup26/:path*",
       "destination": "https://worldcup26.ir/:path*"
+    },
+    {
+      "source": "/api/news/world-cup-2026",
+      "destination": "https://news.google.com/rss/search?q=FIFA%20World%20Cup%202026&hl=en-US&gl=US"
     }
   ]
 }
