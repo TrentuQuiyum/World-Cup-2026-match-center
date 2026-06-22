@@ -7,7 +7,7 @@
     },
     {
       "source": "/api/news/world-cup-2026",
-      "destination": "https://news.google.com/rss/search?q=FIFA%20World%20Cup%202026&hl=en-US&gl=US&ceid=US:en"
+      "destination": "https://news.google.com/rss/search?q=FIFA%20World%20Cup%202026&hl=en-US&gl=US&ceid=US%3Aen"
     }
   ]
 }
