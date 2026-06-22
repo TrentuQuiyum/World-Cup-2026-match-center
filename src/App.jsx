@@ -48,7 +48,7 @@ function App() {
   const [matches, setMatches] = useState([])
   const [teams, setTeams] = useState([])
   const [stadiums, setStadiums] = useState([])
-  const [apiMode, setApiMode] = useState('demo')
+  const [apiMode, setApiMode] = useState('loading')
   const [fallbackReason, setFallbackReason] = useState('')
   const [loading, setLoading] = useState(true)
   const [selectedTeam, setSelectedTeam] = useState(null)

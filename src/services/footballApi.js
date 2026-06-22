@@ -4,13 +4,29 @@ import { stadiums as localStadiums } from '../data/stadiums'
 import { isLive, isToday } from '../utils/dateHelpers'
 import { calculateStandings } from '../utils/standings'
 
-const BASE_URL = import.meta.env.VITE_WORLDCUP26_API_URL || '/api/worldcup26'
+const LIVE_API_URL = import.meta.env.VITE_WORLDCUP26_API_URL || '/api/worldcup26'
+const STATIC_DATA_URL =
+  import.meta.env.VITE_WORLDCUP26_STATIC_DATA_URL ||
+  'https://raw.githubusercontent.com/rezarahiminia/worldcup2026/main'
 
-const ENDPOINTS = {
+const toPositiveInteger = (value, fallback) => {
+  const number = Number(value)
+  return Number.isFinite(number) && number > 0 ? number : fallback
+}
+
+const REQUEST_TIMEOUT_MS = toPositiveInteger(import.meta.env.VITE_WORLDCUP26_TIMEOUT_MS, 8000)
+
+const LIVE_ENDPOINTS = {
   matches: '/get/games',
   teams: '/get/teams',
   groups: '/get/groups',
   stadiums: '/get/stadiums',
+}
+
+const STATIC_ENDPOINTS = {
+  matches: '/football.matches.json',
+  teams: '/football.teams.json',
+  stadiums: '/football.stadiums.json',
 }
 
 const stageByType = {
@@ -60,17 +76,66 @@ const liveResponse = (data) => ({
   error: null,
 })
 
-const buildUrl = (path) =>
-  `${String(BASE_URL).replace(/\/$/, '')}/${String(path).replace(/^\//, '')}`
+const staticResponse = (data, error = null) => ({
+  data,
+  source: 'static',
+  error,
+})
 
-const request = async (path) => {
-  const response = await fetch(buildUrl(path))
+const buildUrl = (baseUrl, path) =>
+  `${String(baseUrl).replace(/\/$/, '')}/${String(path).replace(/^\//, '')}`
 
-  if (!response.ok) {
-    throw new Error(`WorldCup26 API request failed with ${response.status}`)
+const requestJson = async (url, providerName) => {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  let response
+
+  try {
+    response = await fetch(url, { signal: controller.signal })
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error(`${providerName} request timed out after ${REQUEST_TIMEOUT_MS}ms`, {
+        cause: error,
+      })
+    }
+
+    throw new Error(`${providerName} request failed: ${error.message}`, { cause: error })
+  } finally {
+    clearTimeout(timeoutId)
   }
 
-  return response.json()
+  if (!response.ok) {
+    throw new Error(`${providerName} request failed with ${response.status}`)
+  }
+
+  try {
+    return await response.json()
+  } catch (error) {
+    throw new Error(`${providerName} returned invalid JSON: ${error.message}`, { cause: error })
+  }
+}
+
+const requestLive = (path) => requestJson(buildUrl(LIVE_API_URL, path), 'WorldCup26 API')
+
+const requestStatic = (path) =>
+  requestJson(buildUrl(STATIC_DATA_URL, path), 'WorldCup26 static data')
+
+const combineErrors = (...errors) => errors.map((error) => error?.message).filter(Boolean).join('; ')
+
+const getDemoData = () => ({
+  matches: mockMatches,
+  teams: mockTeams,
+  stadiums: localStadiums,
+})
+
+const requestPayloads = async (requester, endpoints) => {
+  const [matchesPayload, teamsPayload, stadiumsPayload] = await Promise.all([
+    requester(endpoints.matches),
+    requester(endpoints.teams),
+    requester(endpoints.stadiums),
+  ])
+
+  return { matchesPayload, teamsPayload, stadiumsPayload }
 }
 
 const unwrapArray = (payload, key) => {
@@ -283,22 +348,15 @@ const normalizeApiData = ({ matchesPayload, teamsPayload, stadiumsPayload }) => 
 
 export const getWorldCupData = async () => {
   try {
-    const [matchesPayload, teamsPayload, stadiumsPayload] = await Promise.all([
-      request(ENDPOINTS.matches),
-      request(ENDPOINTS.teams),
-      request(ENDPOINTS.stadiums),
-    ])
-
-    return liveResponse(normalizeApiData({ matchesPayload, teamsPayload, stadiumsPayload }))
-  } catch (error) {
-    return demoResponse(
-      {
-        matches: mockMatches,
-        teams: mockTeams,
-        stadiums: localStadiums,
-      },
-      error.message,
-    )
+    const payloads = await requestPayloads(requestLive, LIVE_ENDPOINTS)
+    return liveResponse(normalizeApiData(payloads))
+  } catch (liveError) {
+    try {
+      const payloads = await requestPayloads(requestStatic, STATIC_ENDPOINTS)
+      return staticResponse(normalizeApiData(payloads), liveError.message)
+    } catch (staticError) {
+      return demoResponse(getDemoData(), combineErrors(liveError, staticError))
+    }
   }
 }
 
@@ -327,11 +385,10 @@ export const getLiveMatches = async () => {
 }
 
 export const getTeams = async () => {
-  try {
-    const payload = await request(ENDPOINTS.teams)
-    return liveResponse(sortTeams(unwrapArray(payload, 'teams').map(normalizeTeam)))
-  } catch (error) {
-    return demoResponse(mockTeams, error.message)
+  const result = await getWorldCupData()
+  return {
+    ...result,
+    data: result.data.teams,
   }
 }
 

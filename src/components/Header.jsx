@@ -7,6 +7,13 @@ function Header({ activeSection, sections, onSectionChange, apiMode, favouriteTe
     favouriteTeams.length > 0
       ? favouriteTeams.slice(0, 2).map((team) => team.shortName).join(', ')
       : 'No favourites'
+  const apiStatusLabel =
+    {
+      live: 'Live API',
+      static: 'Schedule Snapshot',
+      demo: 'Demo Data Mode',
+      loading: 'Loading Data',
+    }[apiMode] || 'Data Status'
 
   return (
     <header className="app-header">
@@ -25,7 +32,7 @@ function Header({ activeSection, sections, onSectionChange, apiMode, favouriteTe
         </div>
         <div className={`header-pill status-${apiMode}`}>
           <ShieldCheck size={16} aria-hidden="true" />
-          <span>{apiMode === 'live' ? 'Live API' : 'Demo Data Mode'}</span>
+          <span>{apiStatusLabel}</span>
         </div>
         <div className="header-pill">
           <Star size={16} aria-hidden="true" />

@@ -31,6 +31,8 @@ The app calls it through:
 /api/worldcup26
 ```
 
+If that live endpoint is unavailable, the app falls back to the provider's static GitHub JSON snapshot before using local demo data.
+
 News is pulled from a Google News RSS feed through:
 
 ```text
