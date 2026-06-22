@@ -12,7 +12,7 @@ const newsProxy = {
   target: 'https://news.google.com',
   changeOrigin: true,
   secure: true,
-  rewrite: () => '/rss/search?q=FIFA%20World%20Cup%202026&hl=en-US&gl=US&ceid=US%3Aen',
+  rewrite: () => '/rss/search?q=FIFA%20World%20Cup%202026&hl=en-US&gl=US',
 }
 
 // https://vite.dev/config/
